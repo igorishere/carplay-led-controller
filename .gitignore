@@ -1,0 +1,34 @@
+# macOS
+.DS_Store
+
+# Xcode – dados por usuário (estado da UI, breakpoints, schemes pessoais)
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# Build
+build/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/
+# Package.resolved é versionado de propósito (builds reprodutíveis)
+
+# Perfis e certificados de assinatura (nunca versionar)
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.cer
+
+# Editores
+.vscode/
+.idea/
+
+# Configuração local de assinatura (Team ID, prefixo do Bundle ID)
+Config/Local.xcconfig
