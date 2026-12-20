@@ -1,44 +1,44 @@
 # AGENTS.md
 
-Regras para agentes de código (Claude Code, Codex, Cursor etc.) neste repositório.
+Rules for coding agents (Claude Code, Codex, Cursor, etc.) working in this repository.
 
-**Antes de mexer no código, leia [docs/TECHNICAL.md](docs/TECHNICAL.md)**: estrutura e mapa de arquivos, protocolo, decisões técnicas e dados no App Group. O que o app faz para o usuário está no [README](README.md).
+**Before touching the code, read [docs/TECHNICAL.md](docs/TECHNICAL.md)**: structure and file map, protocol, technical decisions and App Group data. What the app does for the user is in the [README](README.md).
 
-## Contexto
+## Context
 
-App iOS pessoal (SwiftUI), assinado com Apple ID grátis, que não vai para a App Store. Controla fitas de LED ELK-BLEDOM, com um widget que também aparece no CarPlay.
+Personal iOS app (SwiftUI), signed with a free Apple ID, not meant for the App Store. It controls ELK-BLEDOM LED strips and has a widget that also shows up on CarPlay.
 
-## Build e validação
+## Build and validation
 
 ```bash
 xcodebuild -project LedController.xcodeproj -scheme LedController \
   -destination 'generic/platform=iOS' -allowProvisioningUpdates build
 ```
 
-- O build exige `Config/Local.xcconfig` com `DEVELOPMENT_TEAM` e `BUNDLE_ID_PREFIX` (modelo: `Local.xcconfig.example`).
-- O simulador não tem Bluetooth: dá para compilar e ver a tela, mas o teste real é no iPhone com as fitas.
-- Não há testes automatizados. Rode o build e informe o resultado; o usuário valida no iPhone.
-- O projeto usa o **formato novo do Xcode 27** (`LedController.xcodeproj/project.xcproj`, em JSON) com pastas sincronizadas: um `.swift` novo em `LedController/`, `LedWidget/` ou `Shared/` entra no target sozinho. Prefira mudanças estruturais (targets, capabilities) pela interface do Xcode; se editar o JSON, valide com `xcodebuild -list`.
+- The build needs `Config/Local.xcconfig` with `DEVELOPMENT_TEAM` and `BUNDLE_ID_PREFIX` (template: `Local.xcconfig.example`).
+- The simulator has no Bluetooth: you can build and see the screens, but real testing happens on an iPhone with the strips.
+- There are no automated tests. Run the build and report the result; the user validates on the iPhone.
+- The project uses the **new Xcode 27 format** (`LedController.xcodeproj/project.xcproj`, JSON) with synchronized folders: a new `.swift` file in `LedController/`, `LedWidget/` or `Shared/` joins the target automatically. Prefer making structural changes (targets, capabilities) in the Xcode UI; if you edit the JSON, validate with `xcodebuild -list`.
 
-## Não faça
+## Don't
 
-- Não adicione o framework CarPlay nem entitlements `com.apple.developer.carplay-*`. O CarPlay é atendido só pelo widget.
-- Não escreva Team ID, Bundle ID ou App Group fixos no código ou no projeto. Eles vêm de `Config/Local.xcconfig`.
-- Não use nomes pessoais em placeholders ou exemplos (marca/modelo de veículo, nomes das fitas do usuário).
-- Não reintroduza a variante que aplica cor no processo do widget (descartada; ver docs/TECHNICAL.md).
-- Não reverta as decisões técnicas de docs/TECHNICAL.md sem combinar com o usuário.
+- Don't add the CarPlay framework or `com.apple.developer.carplay-*` entitlements. CarPlay is served by the widget only.
+- Don't hardcode Team ID, Bundle ID or App Group in code or in the project. They come from `Config/Local.xcconfig`.
+- Don't use personal names in placeholders or examples (vehicle make/model, the user's strip names).
+- Don't bring back the variant that applies colors in the widget process (discarded; see docs/TECHNICAL.md).
+- Don't revert the technical decisions in docs/TECHNICAL.md without agreeing with the user.
 
-## Convenções de código
+## Code conventions
 
-- **Sem comentários**, nem `// MARK:`. O código se explica pelos nomes; o "porquê" vai em docs/TECHNICAL.md.
-- **Um tipo por arquivo**, com o nome do tipo (`Tipo.swift`; extensões em `Tipo+Assunto.swift`). Exceção: as extensões de delegate do `LedManager` ficam no `LedManager.swift`, porque precisam dos membros `private`.
-- **Sem logs.** Para troubleshooting, adicione um `Logger` (subsystem `LedController`) temporariamente e remova depois.
-- Telas de edição usam o `EditSheet`. Padrões repetidos viram abstração cedo (a partir de 2 usos).
-- Swift com `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` no app, SwiftUI e `@Observable`.
-- Textos de interface em português.
+- **No comments**, not even `// MARK:`. Code explains itself through names; the "why" goes in docs/TECHNICAL.md.
+- **One type per file**, named after the type (`Type.swift`; extensions in `Type+Topic.swift`). Exception: `LedManager`'s delegate extensions stay in `LedManager.swift` because they need its `private` members.
+- **No logging.** For troubleshooting, add a `Logger` (subsystem `LedController`) temporarily and remove it afterwards.
+- Edit screens use `EditSheet`. Repeated patterns become abstractions early (from 2 usages).
+- Swift with `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` in the app, SwiftUI and `@Observable`.
+- UI text in Portuguese. Documentation in English.
 
-## Fluxo de trabalho
+## Workflow
 
-- Combine com o usuário antes de implementar algo novo ou assumir uma decisão que a documentação não define.
-- Trabalhe em etapas: o usuário valida cada uma no iPhone antes da próxima.
-- Ao mudar comportamento, estrutura ou decisões, atualize docs/TECHNICAL.md (e o README se mudar algo visível ao usuário).
+- Agree with the user before implementing something new or making a decision the documentation doesn't settle.
+- Work in steps: the user validates each one on the iPhone before the next.
+- When behavior, structure or decisions change, update docs/TECHNICAL.md (and the README if something user-facing changes).

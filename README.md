@@ -1,31 +1,33 @@
 # LedController
 
-App iOS para controlar fitas de LED Bluetooth genéricas (família **ELK-BLEDOM**, as dos apps *Lotus Lantern* / *Lotus Lamp X*), com um widget que funciona no **CarPlay**. A interface segue a do Lotus Lamp X, só com cor e brilho.
+iOS app to control generic Bluetooth LED strips (the **ELK-BLEDOM** family, used by the *Lotus Lantern* / *Lotus Lamp X* apps), with a widget that works on **CarPlay**. The UI follows Lotus Lamp X, limited to color and brightness.
 
-## Funcionalidades
+## Features
 
-- **Fitas:** encontra fitas `ELK-BLED…` automaticamente e pergunta se quer conectar cada fita nova. O "+" busca fitas próximas. Cada fita tem toggle de conexão e power, e pode ser renomeada ou removida (deslize).
-- **Grupos:** criar, editar e remover. Uma mudança no grupo envia só o que foi alterado; o resto de cada fita é mantido (ex.: trocar a cor preserva o brilho individual).
-- **Controle:** roda de cor e sliders RGB, paleta com as 5 últimas cores daquela fita ou grupo, barra de brilho e power. No grupo, há uma barra de brilho geral e uma por fita.
-- **Widget:** as 3 últimas cores escolhidas no app e `← alvo →` para escolher a fita ou o grupo. Funciona com o app fechado, com o iPhone bloqueado e no CarPlay (com ~1–2 s de atraso).
+- **Strips:** finds `ELK-BLED…` strips automatically and asks whether to connect each new one. The "+" button searches for nearby strips. Each strip has a connection toggle and a power button, and can be renamed or removed (swipe).
+- **Groups:** create, edit and remove. A change made to a group sends only what changed; everything else on each strip is kept (e.g. changing the color keeps each strip's own brightness).
+- **Control:** color wheel and RGB sliders, a palette with the last 5 colors of that strip or group, a brightness bar and power. A group has an overall brightness bar plus one per strip.
+- **Widget:** the last 3 colors chosen in the app and `← target →` to pick the strip or group. Works with the app closed, with the iPhone locked and on CarPlay (with a ~1–2 s delay).
 
-## Requisitos
+The app UI is in Portuguese.
+
+## Requirements
 
 - Xcode 27+
-- iPhone com iOS 27.2+ (o simulador não tem Bluetooth)
-- Apple ID (a conta grátis basta; nesse caso a instalação expira a cada 7 dias)
+- iPhone with iOS 27.2+ (the simulator has no Bluetooth)
+- Apple ID (a free account is enough; in that case the install expires every 7 days)
 
-## Como rodar
+## Getting started
 
-1. Copie `Config/Local.xcconfig.example` para `Config/Local.xcconfig` (ignorado pelo git) e preencha:
-   - `DEVELOPMENT_TEAM`: o seu Team ID (Xcode → Settings → Accounts, ou o Membership no site da Apple)
-   - `BUNDLE_ID_PREFIX`: um prefixo seu, ex.: `com.seunome`. Bundle IDs e App Group são derivados dele.
-2. Abra `LedController.xcodeproj`.
-3. Confira em **Signing & Capabilities** que o Team aparece nos dois targets.
-4. Conecte o iPhone, selecione o esquema **LedController** e clique em ▶️.
-5. Abra o app perto das fitas e toque em **Conectar** em cada fita encontrada (ou use "+" → Adicionar Dispositivo).
-6. Adicione o widget **Fitas de LED** na tela inicial e/ou no CarPlay (Ajustes → Geral → CarPlay → [carro] → Widgets).
+1. Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` (ignored by git) and fill in:
+   - `DEVELOPMENT_TEAM`: your Team ID (Xcode → Settings → Accounts, or Membership on the Apple Developer site)
+   - `BUNDLE_ID_PREFIX`: your own prefix, e.g. `com.yourname`. Bundle IDs and the App Group are derived from it.
+2. Open `LedController.xcodeproj`.
+3. In **Signing & Capabilities**, check that the Team is set on both targets.
+4. Connect the iPhone, select the **LedController** scheme and press ▶️.
+5. Open the app near the strips and tap **Conectar** on each strip found (or use "+" → Adicionar Dispositivo).
+6. Add the **Fitas de LED** widget to the Home Screen and/or CarPlay (Settings → General → CarPlay → [car] → Widgets).
 
-## Documentação técnica
+## Technical documentation
 
-Estrutura do código, protocolo ELK-BLEDOM, decisões técnicas e dados salvos: [docs/TECHNICAL.md](docs/TECHNICAL.md).
+Code structure, the ELK-BLEDOM protocol, technical decisions and stored data: [docs/TECHNICAL.md](docs/TECHNICAL.md).

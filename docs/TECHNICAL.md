@@ -1,96 +1,98 @@
-# Documentação técnica
+# Technical documentation
 
-Como o LedController funciona por dentro. Para instalar e usar, veja o [README](../README.md). Para regras de trabalho de agentes de código, veja o [AGENTS.md](../AGENTS.md).
+How LedController works internally. To install and use it, see the [README](../README.md). For coding agent rules, see [AGENTS.md](../AGENTS.md).
 
-## Estrutura
+UI labels quoted below are in Portuguese, as they appear in the app.
 
-| Pasta | Conteúdo |
+## Structure
+
+| Folder | Contents |
 |---|---|
-| `LedController/` | Target do app |
-| `LedWidget/` | Target `LedWidgetExtension`: `LedWidget.swift` e `LedWidgetBundle.swift` |
-| `Shared/` | Compilado nos **dois** targets: protocolo, modelo, Bluetooth, App Intents e estado do widget |
-| `Config/` | `Base.xcconfig`, `Local.xcconfig` (fora do git), Info.plist extra do app e entitlements |
+| `LedController/` | App target |
+| `LedWidget/` | `LedWidgetExtension` target |
+| `Shared/` | Compiled into **both** targets: protocol, model, Bluetooth, App Intents and widget state |
+| `Config/` | `Base.xcconfig`, `Local.xcconfig` (not in git), the app's extra Info.plist and entitlements |
 
-### Arquivos principais
+### File map
 
-| Arquivo(s) | Papel |
+| File(s) | Role |
 |---|---|
-| `Shared/LedCommand.swift` | Bytes do protocolo (cor, brilho, ligar, desligar) |
-| `Shared/RGB.swift`, `StripSettings.swift`, `KnownStrip.swift`, `DiscoveredStrip.swift`, `StripGroup.swift`, `LedTarget.swift`, `LedChange.swift` | Modelo |
-| `Shared/LedStorage.swift` | Leitura/escrita JSON no App Group |
-| `Shared/LedManager.swift` | Singleton `@Observable` com CoreBluetooth (e delegates), fitas, grupos, estado por fita, paletas e envio de comandos |
-| `Shared/WidgetState.swift`, `NamedTarget.swift` | 3 cores recentes globais e alvo selecionado do widget |
-| `Shared/LedActionIntent.swift` | Aplicar cor pelo widget (roda no processo do app) |
-| `Shared/SelectWidgetTargetIntent.swift` | Setas do widget |
-| `Shared/RGB+Color.swift` | Conversões entre `RGB`, `Color` e matiz |
-| `Shared/ColorSwatch.swift` | Círculo de cor com borda (paleta e widget) |
-| `Shared/Array+Recent.swift` | `pushingFront(_:limit:)`: regra única de "mais recente primeiro, sem repetir, com limite" (paleta e recentes do widget) |
-| `LedController/ContentView.swift` + `PendingStripRow`, `StripRow`, `PowerButton` | Tela inicial "Meus Dispositivos" |
-| `LedController/TargetDetailView.swift` + `ColorWheel`, `RGBSliders`, `BrightnessBar`, `StripRenameView` | Tela de controle de fita ou grupo |
-| `LedController/DeviceSearchView.swift` | Busca de fitas próximas ("Adicionar Dispositivo") |
-| `LedController/GroupFormView.swift` | Criar e editar grupo |
-| `LedController/EditSheet.swift` | Container padrão das telas de edição (Form + Cancelar/Salvar); toda nova tela de edição deve usá-lo |
-| `Shared/String+Trimmed.swift` | `trimmed` para validar nomes |
-| `LedController/Theme.swift`, `View+Theme.swift` | Cores e estilo dos cartões |
+| `Shared/LedCommand.swift` | Protocol bytes (color, brightness, on, off) |
+| `Shared/RGB.swift`, `StripSettings.swift`, `KnownStrip.swift`, `DiscoveredStrip.swift`, `StripGroup.swift`, `LedTarget.swift`, `LedChange.swift` | Model |
+| `Shared/LedStorage.swift` | JSON read/write in the App Group |
+| `Shared/LedManager.swift` | `@Observable` singleton with CoreBluetooth (and its delegates), strips, groups, per-strip state, palettes and command sending |
+| `Shared/WidgetState.swift`, `NamedTarget.swift` | Global 3 recent colors and the widget's selected target |
+| `Shared/LedActionIntent.swift` | Applies a color from the widget (runs in the app process) |
+| `Shared/SelectWidgetTargetIntent.swift` | Widget arrows |
+| `Shared/RGB+Color.swift` | Conversions between `RGB`, `Color` and hue |
+| `Shared/ColorSwatch.swift` | Color circle with border (palette and widget) |
+| `Shared/Array+Recent.swift` | `pushingFront(_:limit:)`: the single "most recent first, no duplicates, capped" rule (palette and widget recents) |
+| `Shared/String+Trimmed.swift` | `trimmed`, used to validate names |
+| `LedController/ContentView.swift` + `PendingStripRow`, `StripRow`, `PowerButton` | Home screen ("Meus Dispositivos") |
+| `LedController/TargetDetailView.swift` + `ColorWheel`, `RGBSliders`, `BrightnessBar`, `StripRenameView` | Strip or group control screen |
+| `LedController/DeviceSearchView.swift` | Nearby strip search ("Adicionar Dispositivo") |
+| `LedController/GroupFormView.swift` | Create and edit a group |
+| `LedController/EditSheet.swift` | Standard container for edit screens (Form + Cancel/Save) |
+| `LedController/Theme.swift`, `View+Theme.swift` | Colors and card style |
 | `LedWidget/LedWidget.swift` + `LedTimelineProvider`, `LedEntry`, `LedWidgetEntryView` | Widget |
 
-## Protocolo ELK-BLEDOM
+## ELK-BLEDOM protocol
 
-O service é o `FFF0`, e a escrita é feita na characteristic `FFF3` (write without response).
+The service is `FFF0`, and writes go to the `FFF3` characteristic (write without response).
 
-| Comando | Bytes |
+| Command | Bytes |
 |---|---|
-| Cor RGB | `7E 00 05 03 RR GG BB 00 EF` |
-| Ligar | `7E 00 04 F0 00 01 FF 00 EF` |
-| Desligar | `7E 00 04 00 00 00 FF 00 EF` |
-| Brilho | `7E 00 01 BB 00 00 00 00 EF` (BB = 0–100) |
+| RGB color | `7E 00 05 03 RR GG BB 00 EF` |
+| On | `7E 00 04 F0 00 01 FF 00 EF` |
+| Off | `7E 00 04 00 00 00 FF 00 EF` |
+| Brightness | `7E 00 01 BB 00 00 00 00 EF` (BB = 0–100) |
 
-## Decisões técnicas
+## Technical decisions
 
-Não reverta sem combinar com o usuário.
+Don't revert these without agreeing with the user.
 
 ### CarPlay
-- Um app CarPlay "de verdade" exige entitlement da Apple (categoria Driving task), indisponível para este caso. O CarPlay é atendido **só pelo widget** `systemSmall`, que aparece no CarPlay Dashboard sem entitlement e funciona com Apple ID grátis.
+- A "real" CarPlay app needs an Apple entitlement (Driving task category), which isn't available here. CarPlay is served **only by the** `systemSmall` **widget**, which shows up on the CarPlay Dashboard without an entitlement and works with a free Apple ID.
 
-### Identificadores
-- Bundle IDs = `$(BUNDLE_ID_PREFIX).LedController…` e App Group = `$(APP_GROUP_ID)`, definidos em `Config/Local.xcconfig` (fora do git). O App Group é lido em runtime pela chave `AppGroupID` do Info.plist.
+### Identifiers
+- Bundle IDs = `$(BUNDLE_ID_PREFIX).LedController…` and App Group = `$(APP_GROUP_ID)`, defined in `Config/Local.xcconfig` (not in git). The App Group is read at runtime from the `AppGroupID` Info.plist key.
 
-### Bluetooth e widget
-- **Scan sem filtro + filtro por nome (`ELK-BLED…`).** As fitas não anunciam o service `FFF0` no advertising, ele só aparece depois de conectar.
-- **IDs memorizados no App Group.** Em segundo plano o iOS ignora scans sem filtro, então o app reconecta por `retrievePeripherals(withIdentifiers:)`.
-- **Widget usa `LiveActivityIntent` (`LedActionIntent`).** O `perform()` roda no processo do **app**, acordado em segundo plano com `UIBackgroundModes = bluetooth-central`. O atraso de ~1–2 s vem do iOS e é um trade-off aceito.
-- **Aplicar cor no processo do widget foi testado e descartado** (só funcionava com o app aberto em segundo plano). O código foi removido; está no histórico do git (`LedWidgetActionIntent`).
-- **Setas do widget usam `AppIntent` comum (`SelectWidgetTargetIntent`).** Só gravam o alvo no App Group, sem Bluetooth, então rodam no processo do widget e são instantâneas.
+### Bluetooth and widget
+- **Unfiltered scan + name filter (`ELK-BLED…`).** The strips don't advertise the `FFF0` service; it only shows up after connecting.
+- **IDs remembered in the App Group.** In the background iOS ignores unfiltered scans, so the app reconnects via `retrievePeripherals(withIdentifiers:)`.
+- **The widget uses a `LiveActivityIntent` (`LedActionIntent`).** `perform()` runs in the **app** process, woken in the background with `UIBackgroundModes = bluetooth-central`. The ~1–2 s delay comes from iOS and is an accepted trade-off.
+- **Applying colors in the widget process was tested and discarded** (it only worked with the app open in the background). The code was removed; it lives in git history (`LedWidgetActionIntent`).
+- **Widget arrows use a plain `AppIntent` (`SelectWidgetTargetIntent`).** They only store the target in the App Group, with no Bluetooth, so they run in the widget process and are instant.
 
-### Fitas e conexão
-- **Fita nova pede confirmação.** O scan é automático, mas uma fita desconhecida aparece em "Novas fitas encontradas" com "Conectar" / "Não conectar". Recusar grava o ID em `dismissedStripIDs` e a fita não volta a ser oferecida sozinha; só pelo "+" → "Adicionar Dispositivo".
-- **Remover uma fita** (deslize) também a marca como recusada e a tira dos grupos.
-- **Toggle de conexão (`KnownStrip.isEnabled`).** Desligado = desconecta e não reconecta. Fitas desligadas são ignoradas por grupos e pelo widget (`stripIDs(for:)` filtra).
+### Strips and connection
+- **New strips need confirmation.** Scanning is automatic, but an unknown strip shows up under "Novas fitas encontradas" with "Conectar" / "Não conectar". Declining stores its ID in `dismissedStripIDs` and the strip isn't offered again on its own; only via "+" → "Adicionar Dispositivo".
+- **Removing a strip** (swipe) also marks it as dismissed and removes it from groups.
+- **Connection toggle (`KnownStrip.isEnabled`).** Off = disconnect and don't reconnect. Disabled strips are ignored by groups and by the widget (`stripIDs(for:)` filters them out).
 
-### Grupos e estado
-- **Grupo aplica só o que mudou.** `LedChange` tem campos opcionais (cor, brilho, power); o grupo envia só os definidos e cada fita mantém o resto. Ex.: trocar a cor do grupo preserva o brilho individual (5% numa, 50% na outra).
-- **Estado do grupo** (`StripGroup.settings`) guarda o último valor aplicado pelo grupo (começa em 100% de brilho). As barras individuais mostram o valor real de cada fita.
+### Groups and state
+- **A group applies only what changed.** `LedChange` has optional fields (color, brightness, power); the group sends only the ones set and each strip keeps the rest. E.g. changing the group color keeps each strip's brightness (5% on one, 50% on the other).
+- **Group state** (`StripGroup.settings`) holds the last value applied through the group (brightness starts at 100%). The per-strip bars show each strip's actual value.
 
-### Cor, brilho e histórico
-- **Brilho aplica em tempo real** enquanto arrasta a barra.
-- **Roda de cor e sliders RGB aplicam só ao soltar.** Havia um bug com a roda no app original; se aparecer aqui, a alternativa planejada é um botão de confirmar.
-- **Paleta por fita/grupo**: as 5 últimas cores escolhidas pela roda ou sliders daquele alvo, sem botão "+". Tocar numa cor da paleta **não** reordena a paleta. Cor escolhida no grupo entra só na paleta do grupo.
-- **Recentes do widget**: as 3 últimas cores escolhidas no app, globalmente (roda, sliders e paleta). Aplicar uma cor pelo widget **não** muda a ordem.
+### Color, brightness and history
+- **Brightness applies live** while dragging the bar.
+- **The color wheel and RGB sliders apply only on release.** The original app had a bug with its wheel; if it shows up here, the planned alternative is a confirm button.
+- **Per strip/group palette:** the last 5 colors chosen with the wheel or sliders for that target, with no "+" button. Tapping a palette color does **not** reorder the palette. A color chosen on a group goes only into the group's palette.
+- **Widget recents:** the last 3 colors chosen in the app, globally (wheel, sliders and palette). Applying a color from the widget does **not** change the order.
 
 ### Visual
-- Referência de UI: app **Lotus Lamp X**. Fundo sólido do sistema (preto no escuro, branco no claro), cartões arredondados. O widget usa o fundo padrão do sistema.
-- Fora do escopo: música, microfone, cenas, timer, fundo com foto e o seletor de tipo de roda do Lotus.
+- UI reference: the **Lotus Lamp X** app. Solid system background (black in dark mode, white in light mode), rounded cards. The widget uses the default system background.
+- Out of scope: music, microphone, scenes, timer, photo background and Lotus's wheel type selector.
 
-## Dados no App Group (`LedStorage`)
+## App Group data (`LedStorage`)
 
-| Chave | Conteúdo |
+| Key | Contents |
 |---|---|
-| `knownStrips` | `[KnownStrip]` (id, nome, `isEnabled`) |
-| `stripSettings` | `[UUID: StripSettings]` (cor, brilho, power por fita) |
+| `knownStrips` | `[KnownStrip]` (id, name, `isEnabled`) |
+| `stripSettings` | `[UUID: StripSettings]` (color, brightness, power per strip) |
 | `stripGroups` | `[StripGroup]` |
-| `dismissedStripIDs` | Fitas recusadas ou removidas |
-| `palettes` | `[LedTarget.rawValue: [RGB]]` (até 5 por alvo) |
-| `recentColors` | `[RGB]` (até 3, globais) |
-| `widgetTarget` | `LedTarget` selecionado no widget |
+| `dismissedStripIDs` | Declined or removed strips |
+| `palettes` | `[LedTarget.rawValue: [RGB]]` (up to 5 per target) |
+| `recentColors` | `[RGB]` (up to 3, global) |
+| `widgetTarget` | `LedTarget` selected in the widget |
 
-`LedTarget.rawValue` é `strip:<UUID>` ou `group:<UUID>`. As chaves antigas `knownStripIDs` e `stripNames` só são lidas uma vez para migrar para `knownStrips`.
+`LedTarget.rawValue` is `strip:<UUID>` or `group:<UUID>`. The legacy keys `knownStripIDs` and `stripNames` are read only once, to migrate into `knownStrips`.
